@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11172b">
+<title>HomeworkBot Pro</title>
+<style>
+:root{--bg:#101629;--panel:#1a2340;--panel2:#222e50;--blue:#70baff;--purple:#a78bfa;--green:#52d6a0;--muted:#aab6d0;--text:#f5f6ff;--line:#354363}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 18px;background:linear-gradient(120deg,#202e59,#392c68)}
+header h1{margin:0;font-size:26px}
+header p{color:#d1d8f5;margin:7px 0 0}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px;background:#151e35;position:sticky;top:0;z-index:3}
+nav button{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid var(--line)}
+nav button.active{background:#344a78;color:white;border-color:var(--blue)}
+main{max-width:850px;margin:auto;padding:15px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:13px 0}
+h2{font-size:19px;margin:0 0 13px;color:var(--blue)}
+h3{font-size:15px;margin:10px 0}
+p{line-height:1.45}
+.muted,.small{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);padding:14px;border-radius:12px}
+.stat strong{font-size:24px;display:block;margin-top:7px}
+.progress{height:11px;background:#34415f;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:20px}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#111b31;color:white;margin:6px 0;font-size:15px}
+button{border:0;border-radius:9px;padding:11px 14px;background:linear-gradient(100deg,#68b9f5,#9b83f2);color:#101629;font-weight:bold;font-size:14px;cursor:pointer;margin:4px 3px 4px 0}
+button.secondary{background:#354362;color:white}
+button.danger{background:#874653;color:white}
+button:disabled{opacity:.5}
+label{font-size:13px;color:var(--muted)}
+.task{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.task input{width:auto;margin:0}
+.task span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;color:#8f9bb5}
+.pill{display:inline-block;background:#303d60;border-radius:30px;padding:5px 9px;font-size:12px;color:#cbd8f7}
+.subject{color:var(--purple)}
+.notice{background:#263452;border-radius:10px;padding:12px;font-size:13px;color:#dce5ff}
+.bigbutton{width:100%;padding:14px;font-size:15px}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+.historyrow{padding:9px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<h1>💙 HomeworkBot Pro</h1>
+<p>Your homework, organised. Your progress, under control.</p>
+</header>
+
+<nav>
+<button class="active" data-page="home">Overview</button>
+<button data-page="reader">Reader</button>
+<button data-page="maths">Maths</button>
+<button data-page="science">Science</button>
+<button data-page="assistant">AI Assistant</button>
+<button data-page="settings">Settings</button>
+</nav>
+
+<main>
+<section class="page active" id="home">
+<div class="card">
+<h2>Welcome back!</h2>
+<p class="muted" id="today"></p>
+<div class="stats">
+<div class="stat"><span class="muted">Reader progress</span><strong id="homeReader">0/300</strong><span class="small">SRP this week</span></div>
+<div class="stat"><span class="muted">Tasks remaining</span><strong id="homeTasks">0</strong><span class="small">Maths and Science</span></div>
+<div class="stat"><span class="muted">Tasks completed</span><strong id="homeDone">0</strong><span class="small">Total completed</span></div>
+<div class="stat"><span class="muted">Estimated time</span><strong id="homeTime">0 min</strong><span class="small">Work remaining</span></div>
+</div>
+</div>
+<div class="card">
+<h2>Weekly Reader target</h2>
+<p id="homeReaderText">0 of 300 SRP</p>
+<div class="progress"><div class="bar" id="homeReaderBar"></div></div>
+<p id="targetMessage" class="muted"></p>
+</div>
+<div class="card">
+<h2>Homework progress</h2>
+<p id="mathSummary"></p><div class="progress"><div class="bar" id="mathBar"></div></div>
+<p id="scienceSummary"></p><div class="progress"><div class="bar" id="scienceBar"></div></div>
+</div>
+<div class="card">
+<h2>Quick actions</h2>
+<button onclick="showPage('reader')">Update Reader</button>
+<button onclick="showPage('maths')">Add Maths task</button>
+<button onclick="showPage('science')">Add Science task</button>
+<button onclick="showPage('assistant')">Open Assistant</button>
+</div>
+</section>
+
+<section class="page" id="reader">
+<div class="card">
+<h2>📖 Sparx Reader</h2>
+<p class="muted">Your weekly target is 300 SRP. The week resets on Monday.</p>
+<div class="stat"><span class="muted">Current week's SRP</span><strong id="readerValue">0 / 300</strong></div>
+<div class="progress"><div class="bar" id="readerBar"></div></div>
+<p id="readerMessage"></p>
+<label for="srpInput">Enter your current SRP total</label>
+<input id="srpInput" type="number" min="0" placeholder="Example: 125">
+<button onclick="updateReader()">Save Reader progress</button>
+</div>
+<div class="card">
+<h2>Previous weeks</h2>
+<div id="readerHistory" class="muted">No previous weeks yet.</div>
+</div>
+</section>
+
+<section class="page" id="maths">
+<div class="card">
+<h2>➗ Sparx Maths</h2>
+<p id="mathCount" class="muted"></p>
+<label for="mathName">Assignment or task name</label>
+<input id="mathName" placeholder="Example: Fractions practice">
+<label for="mathNumber">Number of questions (optional)</label>
+<input id="mathNumber" type="number" min="1" placeholder="Example: 10">
+<label for="mathDifficulty">Difficulty</label>
+<select id="mathDifficulty"><option value="5">Normal — 5 min per task</option><option value="8">Challenging — 8 min per task</option><option value="12">Difficult — 12 min per task</option></select>
+<button onclick="addTask('maths')">Add Maths task</button>
+<div id="mathList"></div>
+</div>
+</section>
+
+<section class="page" id="science">
+<div class="card">
+<h2>🔬 Sparx Science</h2>
+<p id="scienceCount" class="muted"></p>
+<label for="scienceName">Assignment or task name</label>
+<input id="scienceName" placeholder="Example: Cells revision">
+<label for="scienceNumber">Number of questions (optional)</label>
+<input id="scienceNumber" type="number" min="1" placeholder="Example: 8">
+<label for="scienceDifficulty">Difficulty</label>
+<select id="scienceDifficulty"><option value="5">Normal — 5 min per task</option><option value="8">Challenging — 8 min per task</option><option value="12">Difficult — 12 min per task</option></select>
+<button onclick="addTask('science')">Add Science task</button>
+<div id="scienceList"></div>
+</div>
+</section>
+
+<section class="page" id="assistant">
+<div class="card">
+<h2>🤖 Homework Assistant</h2>
+<p class="muted">Your study helper, ready when you need it.</p>
+<div class="notice">The assistant interface is ready for future connection to an AI service and the Android floating companion. It is not connected to an AI service yet.</div>
+<h3>What can I help you with?</h3>
+<textarea id="question" rows="4" placeholder="Type a question or describe something you don't understand..."></textarea>
+<button class="bigbutton" onclick="prepareHelp()">Prepare my question</button>
+<div id="helpResult" class="notice" style="display:none;margin-top:12px"></div>
+<h3>Future Android assistant</h3>
+<p class="muted">Planned features: floating bubble, permission-based screen sharing, and a button to analyse the question you choose.</p>
+<span class="pill">Android companion planned</span>
+<span class="pill">Screen sharing not active</span>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="card">
+<h2>⚙️ Settings</h2>
+<label for="minutesSetting">Default estimated minutes per task</label>
+<input id="minutesSetting" type="number" min="1" max="180">
+<label for="wpmSetting">Reading speed (words per minute)</label>
+<input id="wpmSetting" type="number" min="50" max="1000">
+<button onclick="saveSettings()">Save settings</button>
+</div>
+<div class="card">
+<h2>Notifications</h2>
+<p class="muted">Allow browser notifications for target reminders where supported.</p>
+<button onclick="enableNotifications()">Enable notifications</button>
+<p id="notificationStatus" class="small"></p>
+</div>
+<div class="card">
+<h2>Backup and restore</h2>
+<button onclick="exportData()">Export progress backup</button>
+<label for="importFile">Restore a backup file</label>
+<input id="importFile" type="file" accept=".json,application/json">
+<button onclick="importData()">Restore backup</button>
+</div>
+<div class="card">
+<h2>Data</h2>
+<p class="small">Progress is stored in this browser on this device. Export backups regularly. Clearing browser data may erase it.</p>
+<button class="danger" onclick="resetData()">Reset all progress</button>
+</div>
+</section>
+</main>
+<footer>HomeworkBot Pro • Version 2.0 • Independent homework tracker</footer>
+
+<script>
+const KEY="homeworkbotProV2";
+function mondayKey(date=new Date()){
+ const d=new Date(date);
+ d.setHours(0,0,0,0);
+ d.setDate(d.getDate()-(d.getDay()+6)%7);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+const fresh=()=>({week:mondayKey(),srp:0,history:[],maths:[],science:[],minutes:5,wpm:250});
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){data=fresh()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function rollWeek(){
+ const current=mondayKey();
+ if(data.week!==current){
+  data.history.unshift({week:data.week,srp:data.srp});
+  data.week=current;data.srp=0;
+  persist();
+ }
+}
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function updateReader(){
+ const value=Number(document.getElementById("srpInput").value);
+ if(!Number.isFinite(value)||value<0)return alert("Please enter a valid SRP total.");
+ const reached=data.srp<300&&value>=300;
+ data.srp=value;persist();
+ if(reached)notify("Congratulations! You reached your 300 SRP target!");
+}
+function addTask(subject){
+ const name=document.getElementById(subject==="maths"?"mathName":"scienceName").value.trim();
+ const number=Number(document.getElementById(subject==="maths"?"mathNumber":"scienceNumber").value)||0;
+ const minutes=Number(document.getElementById(subject==="maths"?"mathDifficulty":"scienceDifficulty").value)||data.minutes;
+ if(!name)return alert("Please enter a task name.");
+ data[subject].push({id:Date.now()+Math.random(),name,number,minutes,done:false});
+ document.getElementById(subject==="maths"?"mathName":"scienceName").value="";
+ document.getElementById(subject==="maths"?"mathNumber":"scienceNumber").value="";
+ persist();
+}
+function toggleTask(subject,id){
+ const t=data[subject].find(t=>t.id===id);
+ if(t){t.done=!t.done;if(t.done)notify("Task completed: "+t.name);persist()}
+}
+function removeTask(subject,id){
+ data[subject]=data[subject].filter(t=>t.id!==id);persist();
+}
+function taskList(subject){
+ const el=document.getElementById(subject==="maths"?"mathList":"scienceList");
+ el.replaceChildren();
+ data[subject].forEach(t=>{
+  const row=document.createElement("div");row.className="task";
+  const check=document.createElement("input");check.type="checkbox";check.checked=t.done;
+  check.onchange=()=>toggleTask(subject,t.id);
+  const span=document.createElement("span");span.textContent=t.name+(t.number?" ("+t.number+" questions)":"")+" • about "+t.minutes+" min";
+  if(t.done)span.className="done";
+  const del=document.createElement("button");del.className="danger";del.textContent="×";del.onclick=()=>removeTask(subject,t.id);
+  row.append(check,span,del);el.append(row);
+ });
+}
+function render(){
+ const all=[...data.maths,...data.science];
+ const remaining=all.filter(t=>!t.done);
+ const completed=all.length-remaining.length;
+ const estimate=remaining.reduce((sum,t)=>sum+t.minutes,0);
+ document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ document.getElementById("homeReader").textContent=data.srp+"/300";
+ document.getElementById("homeTasks").textContent=remaining.length;
+ document.getElementById("homeDone").textContent=completed;
+ document.getElementById("homeTime").textContent=estimate+" min";
+ document.getElementById("homeReaderText").textContent=data.srp+" of 300 SRP";
+ document.getElementById("homeReaderBar").style.width=Math.min(100,data.srp/3)+"%";
+ document.getElementById("targetMessage").textContent=data.srp>=300?"🎉 Weekly Reader target reached!":(300-data.srp)+" SRP remaining this week.";
+ document.getElementById("readerValue").textContent=data.srp+" / 300";
+ document.getElementById("readerBar").style.width=Math.min(100,data.srp/3)+"%";
+ document.getElementById("readerMessage").textContent=data.srp>=300?"🎉 Target reached!":"You need "+(300-data.srp)+" more SRP.";
+ document.getElementById("srpInput").value=data.srp;
+ const m=data.maths, s=data.science;
+ document.getElementById("mathSummary").textContent="Maths: "+m.filter(t=>t.done).length+" of "+m.length+" tasks completed";
+ document.getElementById("scienceSummary").textContent="Science: "+s.filter(t=>t.done).length+" of "+s.length+" tasks completed";
+ document.getElementById("mathBar").style.width=(m.length?100*m.filter(t=>t.done).length/m.length:0)+"%";
+ document.getElementById("scienceBar").style.width=(s.length?100*s.filter(t=>t.done).length/s.length:0)+"%";
+ document.getElementById("mathCount").textContent=m.filter(t=>!t.done).length+" remaining • "+m.length+" total";
+ document.getElementById("scienceCount").textContent=s.filter(t=>!t.done).length+" remaining • "+s.length+" total";
+ document.getElementById("minutesSetting").value=data.minutes;
+ document.getElementById("wpmSetting").value=data.wpm;
+ taskList("maths");taskList("science");
+ const hist=document.getElementById("readerHistory");hist.replaceChildren();
+ if(!data.history.length)hist.textContent="Your previous weeks will appear here after the next Monday reset.";
+ data.history.forEach(h=>{const p=document.createElement("p");p.className="historyrow";p.textContent=h.week+" — "+h.srp+" SRP";hist.append(p)});
+}
+function saveSettings(){
+ data.minutes=Math.max(1,Math.min(180,Number(document.getElementById("minutesSetting").value)||5));
+ data.wpm=Math.max(50,Math.min(1000,Number(document.getElementById("wpmSetting").value)||250));
+ persist();alert("Settings saved!");
+}
+function prepareHelp(){
+ const q=document.getElementById("question").value.trim();
+ if(!q)return alert("Type a question first.");
+ const box=document.getElementById("helpResult");
+ box.style.display="block";
+ box.textContent="Your question is ready to send to a future AI connection. For now, you can copy it and ask ChatGPT for an explanation. No question has been sent automatically.";
+ const b=document.createElement("button");b.textContent="Copy question";b.onclick=()=>navigator.clipboard?.writeText(q).then(()=>alert("Copied!")).catch(()=>alert("Please select and copy your question."));
+ box.append(document.createElement("br"),b);
+}
+function enableNotifications(){
+ if(!("Notification"in window)){alert("Notifications are not supported in this browser.");return}
+ Notification.requestPermission().then(p=>{
+  document.getElementById("notificationStatus").textContent="Notification permission: "+p;
+  if(p==="granted")notify("HomeworkBot Pro notifications are enabled!");
+ });
+}
+function notify(message){
+ if("Notification"in window&&Notification.permission==="granted")new Notification("HomeworkBot Pro",{body:message});
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="homeworkbot-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importData(){
+ const file=document.getElementById("importFile").files[0];
+ if(!file)return alert("Choose a backup file first.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(!d.week||!Array.isArray(d.maths)||!Array.isArray(d.science)||!Array.isArray(d.history))throw Error();
+   data=d;persist();alert("Backup restored!");
+  }catch(e){alert("That backup file doesn't look valid.")}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(confirm("Delete all homework progress and history? Export a backup first if you need one.")){
+  data=fresh();persist();
+ }
+}
+rollWeek();render();
+</script>
+</body>
+</html>
